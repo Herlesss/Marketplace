@@ -36,7 +36,7 @@ class DatabaseSeeder extends Seeder
             'user_id' => $artesano->id,
             'nombre_tienda' => 'Taller Textil y Cerámica Andina',
             'region' => 'Ayacucho',
-            'descripcion' => 'Artesanía tradicional hecha a mano por maestros ayacuchanos y huanuqueños.',
+            'descripcion' => 'Artesanía tradicional hecha a mano por maestros peruanos.',
         ]);
 
         $p1 = Producto::create([
@@ -49,7 +49,7 @@ class DatabaseSeeder extends Seeder
             'stock' => 6,
         ]);
 
-        $p2 = Producto::create([
+        Producto::create([
             'tienda_id' => $tienda->id,
             'categoria_id' => $catTextil->id,
             'nombre' => 'Manta Tejida en Fibra de Alpaca',
@@ -76,15 +76,6 @@ class DatabaseSeeder extends Seeder
             'total' => 180.00,
             'direccion_envio' => 'Jr. Dos de Mayo 840, Huánuco',
             'estado' => 'En preparación',
-        ]);
-
-        Pedido::create([
-            'comprador_id' => $comprador->id,
-            'producto_id' => $p2->id,
-            'cantidad' => 2,
-            'total' => 500.00,
-            'direccion_envio' => 'Av. Universitaria 450, Amarilis',
-            'estado' => 'Pendiente',
         ]);
     }
 }

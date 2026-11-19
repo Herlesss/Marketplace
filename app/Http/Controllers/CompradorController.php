@@ -9,44 +9,46 @@ use Illuminate\Http\Request;
 
 class CompradorController extends Controller
 {
-    /**
-     * 
-     * @return 
-     */
+    // Funcionalidad 1: Consultar pedidos reales del comprador desde la base de datos
     public function dashboard()
     {
-        $pedidos = Pedido::obtenerPorComprador(auth()->id());
+        $pedidos = Pedido::listarPorComprador(auth()->id());
         return view('comprador.dashboard', compact('pedidos'));
     }
 
-    /**
-     * Muestra el catálogo de productos con filtros por categoría y región.
-     * @param Request $request Parámetros de filtrado GET
-     * @return \Illuminate\View\View Vista del catálogo filtrado
-     */
+    // Funcionalidad 2: Consultar listado real de productos artesanales con filtros
     public function catalogo(Request $request)
     {
         $categoriaId = $request->filled('categoria_id') ? (int) $request->categoria_id : null;
         $region = $request->filled('region') ? $request->region : null;
 
-        $catalogo = Producto::filtrarCatalogo($categoriaId, $region);
+        $catalogo = Producto::listarDisponibles($categoriaId, $region);
         $categorias = Categoria::obtenerTodas();
         $regiones = ['Huánuco', 'Ayacucho', 'Cusco', 'Puno', 'Junín'];
 
         return view('comprador.catalogo', compact('catalogo', 'categorias', 'regiones'));
     }
 
-    /**
-     * 
-     * @param Request $request Datos de cantidad y dirección de envío
-     * @return \Illuminate\Http\RedirectResponse Redirección a mis pedidos
-     */
-    public function registrarPedido(Request $request)
+    // Funcionalidad 3: Mostrar formulario para registrar un pedido real
+    public function crearPedido()
+    {
+        $productos = Producto::listarDisponibles();
+        return view('comprador.crear-pedido', compact('productos'));
+    }
+
+    // Guardar pedido en base de datos, validar entradas y descontar stock
+    public function guardarPedido(Request $request)
     {
         $request->validate([
             'producto_id' => ['required', 'exists:productos,id'],
             'cantidad' => ['required', 'integer', 'min:1'],
             'direccion_envio' => ['required', 'string', 'min:8', 'max:200'],
+        ], [
+            'producto_id.required' => 'Debe seleccionar un producto artesanal.',
+            'cantidad.required' => 'Ingrese la cantidad deseada.',
+            'cantidad.min' => 'La cantidad mínima por pedido es 1 unidad.',
+            'direccion_envio.required' => 'La dirección de envío es obligatoria.',
+            'direccion_envio.min' => 'La dirección de envío debe tener al menos 8 caracteres.',
         ]);
 
         $producto = Producto::findOrFail($request->producto_id);
@@ -57,7 +59,7 @@ class CompradorController extends Controller
             ])->withInput();
         }
 
-        Pedido::crearPedido([
+        Pedido::registrar([
             'comprador_id' => auth()->id(),
             'producto_id' => $producto->id,
             'cantidad' => $request->cantidad,
@@ -69,6 +71,6 @@ class CompradorController extends Controller
         Producto::descontarStock($producto->id, $request->cantidad);
 
         return redirect()->route('comprador.dashboard')
-            ->with('success', 'Pedido registrado con éxito y stock actualizado en la base de datos.');
+            ->with('success', 'Pedido registrado correctamente en la base de datos y stock actualizado.');
     }
 }

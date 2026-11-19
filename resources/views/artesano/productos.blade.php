@@ -2,34 +2,28 @@
 
 @section('content')
 <div class="card">
-    <h1>Inventario Real de Productos ({{ $tienda->nombre_tienda ?? 'Mi Tienda' }})</h1>
+    <h1>Inventario de Mis Productos Artesanales</h1>
     <a href="{{ route('artesano.productos.crear') }}" class="btn">Publicar Nuevo Producto</a>
     <table>
         <thead>
             <tr>
                 <th>ID</th>
-                <th>Producto</th>
+                <th>Nombre del Producto</th>
                 <th>Categoría</th>
-                <th>Región</th>
-                <th>Precio</th>
-                <th>Stock</th>
+                <th>Precio Unitario</th>
+                <th>Stock Disponible</th>
             </tr>
         </thead>
         <tbody>
-            @forelse($productos as $prod)
+            @foreach($productos as $prod)
             <tr>
-                <td>{{ $prod->id }}</td>
-                <td>{{ $prod->nombre }}</td>
-                <td>{{ $prod->categoria->nombre }}</td>
-                <td>{{ $prod->region }}</td>
-                <td>S/ {{ number_format($prod->precio, 2) }}</td>
-                <td>{{ $prod->stock }} unidades</td>
+                <td>{{ $prod['id'] }}</td>
+                <td>{{ $prod['nombre'] }}</td>
+                <td>{{ $prod['categoria'] }}</td>
+                <td>{{ $prod['precio'] }}</td>
+                <td>{{ $prod['stock'] }} unidades</td>
             </tr>
-            @empty
-            <tr>
-                <td colspan="6">No tienes productos registrados aún.</td>
-            </tr>
-            @endforelse
+            @endforeach
         </tbody>
     </table>
 </div>

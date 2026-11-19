@@ -21,17 +21,18 @@ Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 });
 
+// Módulo Artesano (Base Hito 1)
 Route::middleware(['auth', 'role:artesano'])->prefix('artesano')->name('artesano.')->group(function () {
     Route::get('/dashboard', [ArtesanoController::class, 'dashboard'])->name('dashboard');
-    Route::post('/tienda', [ArtesanoController::class, 'guardarTienda'])->name('tienda.guardar');
     Route::get('/productos', [ArtesanoController::class, 'productos'])->name('productos');
     Route::get('/productos/crear', [ArtesanoController::class, 'crearProducto'])->name('productos.crear');
-    Route::post('/productos/crear', [ArtesanoController::class, 'guardarProducto'])->name('productos.guardar');
-    Route::post('/pedidos/{id}/estado', [ArtesanoController::class, 'actualizarEstadoPedido'])->name('pedidos.estado');
+    Route::post('/productos/crear', [ArtesanoController::class, 'validarProducto'])->name('productos.validar');
 });
 
+// Módulo Principal del Cliente / Comprador (Conectado a BD real - Hito 2)
 Route::middleware(['auth', 'role:comprador'])->prefix('comprador')->name('comprador.')->group(function () {
     Route::get('/dashboard', [CompradorController::class, 'dashboard'])->name('dashboard');
     Route::get('/catalogo', [CompradorController::class, 'catalogo'])->name('catalogo');
-    Route::post('/pedidos', [CompradorController::class, 'registrarPedido'])->name('pedidos.registrar');
+    Route::get('/pedidos/crear', [CompradorController::class, 'crearPedido'])->name('pedidos.crear');
+    Route::post('/pedidos', [CompradorController::class, 'guardarPedido'])->name('pedidos.guardar');
 });

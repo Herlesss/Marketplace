@@ -9,10 +9,6 @@ class Categoria extends Model
 {
     protected $fillable = ['nombre', 'descripcion'];
 
-    /**
-     * 
-     * @return Collection Lista de categorías
-     */
     public static function obtenerTodas(): Collection
     {
         return self::orderBy('nombre')->get();

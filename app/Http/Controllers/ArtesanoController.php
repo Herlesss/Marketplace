@@ -2,114 +2,58 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Tienda;
-use App\Models\Producto;
-use App\Models\Categoria;
-use App\Models\Pedido;
 use Illuminate\Http\Request;
 
 class ArtesanoController extends Controller
 {
-    /**
-     * 
-     * @return \Illuminate\View\View Vista del dashboard del artesano
-     */
     public function dashboard()
     {
-        $tienda = Tienda::obtenerPorArtesano(auth()->id());
-        $pedidos = $tienda ? Pedido::obtenerPorTienda($tienda->id) : collect();
+        $metricas = [
+            'tienda' => 'Taller Textil y Cerámica Andina',
+            'region' => 'Ayacucho',
+            'ventas_mes' => 'S/ 1,840.00',
+            'pedidos_pendientes' => 4,
+            'producto_estrella' => 'Retablo Ayacuchano Tradicional',
+        ];
 
-        return view('artesano.dashboard', compact('tienda', 'pedidos'));
+        $pedidosRecientes = [
+            ['codigo' => 'PED-101', 'comprador' => 'Lucía Torres', 'producto' => 'Retablo Ayacuchano', 'total' => 'S/ 180.00', 'estado' => 'En preparación'],
+            ['codigo' => 'PED-102', 'comprador' => 'Carlos Gómez', 'producto' => 'Manta Tejida a Telar', 'total' => 'S/ 250.00', 'estado' => 'Pendiente'],
+        ];
+
+        return view('artesano.dashboard', compact('metricas', 'pedidosRecientes'));
     }
 
-    /**
-     * 
-     * @param Request $request Datos del formulario de tienda
-     * @return \Illuminate\Http\RedirectResponse Redirección con mensaje de éxito
-     */
-    public function guardarTienda(Request $request)
-    {
-        $datos = $request->validate([
-            'nombre_tienda' => ['required', 'string', 'min:4', 'max:120'],
-            'region' => ['required', 'string'],
-            'descripcion' => ['required', 'string', 'min:10'],
-        ]);
-
-        Tienda::guardarConfiguracion(auth()->id(), $datos);
-
-        return back()->with('success', 'Configuración de la tienda actualizada en la base de datos.');
-    }
-
-    /**
-     * 
-     * @return \Illuminate\View\View Vista con tabla de inventario
-     */
     public function productos()
     {
-        $tienda = Tienda::obtenerPorArtesano(auth()->id());
-        $productos = $tienda ? Producto::listarPorTienda($tienda->id) : collect();
+        $productos = [
+            ['id' => 1, 'nombre' => 'Retablo Ayacuchano Tradicional', 'categoria' => 'Escultura', 'precio' => 'S/ 180.00', 'stock' => 6],
+            ['id' => 2, 'nombre' => 'Manta Tejida en Alpaca', 'categoria' => 'Textilería', 'precio' => 'S/ 250.00', 'stock' => 10],
+            ['id' => 3, 'nombre' => 'Vasija Ceremonial de Kotosh', 'categoria' => 'Cerámica', 'precio' => 'S/ 95.00', 'stock' => 12],
+        ];
 
-        return view('artesano.productos', compact('productos', 'tienda'));
+        return view('artesano.productos', compact('productos'));
     }
 
-    /**
-     * 
-     * @return \Illuminate\View\View Formulario con categorías y regiones
-     */
     public function crearProducto()
     {
-        $categorias = Categoria::obtenerTodas();
+        $categorias = ['Textilería', 'Cerámica', 'Escultura'];
         $regiones = ['Huánuco', 'Ayacucho', 'Cusco', 'Puno', 'Junín'];
 
         return view('artesano.crear-producto', compact('categorias', 'regiones'));
     }
 
-    /**
-     * 
-     * @param Request $request Datos del producto a publicar
-     * @return \Illuminate\Http\RedirectResponse Redirección al inventario
-     */
-    public function guardarProducto(Request $request)
+    public function validarProducto(Request $request)
     {
-        $datos = $request->validate([
+        $request->validate([
             'nombre' => ['required', 'string', 'min:5', 'max:120'],
-            'categoria_id' => ['required', 'exists:categorias,id'],
+            'categoria' => ['required', 'string'],
             'region' => ['required', 'string'],
             'precio' => ['required', 'numeric', 'min:1'],
             'stock' => ['required', 'integer', 'min:1'],
-            'descripcion' => ['required', 'string', 'min:10'],
+            'descripcion' => ['required', 'string', 'min:15'],
         ]);
 
-        $tienda = Tienda::obtenerPorArtesano(auth()->id());
-        if (!$tienda) {
-            $tienda = Tienda::guardarConfiguracion(auth()->id(), [
-                'nombre_tienda' => 'Taller de ' . auth()->user()->name,
-                'region' => $datos['region'],
-                'descripcion' => 'Taller artesanal registrado.',
-            ]);
-        }
-        $datos['tienda_id'] = $tienda->id;
-
-        Producto::registrarProducto($datos);
-
-        return redirect()->route('artesano.productos')
-            ->with('success', 'Producto artesanal registrado exitosamente en la base de datos.');
-    }
-
-    /**
-     * 
-     * @param 
-     * @param int 
-     * @return \Illuminate\Http\RedirectResponse Redirección al panel
-     */
-    public function actualizarEstadoPedido(Request $request, int $id)
-    {
-        $request->validate([
-            'estado' => ['required', 'in:Pendiente,En preparación,Enviado,Entregado'],
-        ]);
-
-        Pedido::cambiarEstado($id, $request->estado);
-
-        return back()->with('success', 'Estado del pedido actualizado correctamente.');
+        return back()->with('success', 'Módulo del artesano pendiente de conexión a BD para el Hito 3.');
     }
 }

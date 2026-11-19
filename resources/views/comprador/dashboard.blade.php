@@ -2,16 +2,19 @@
 
 @section('content')
 <div class="card">
-    <h1>Mis Pedidos Realizados</h1>
-    <a href="{{ route('comprador.catalogo') }}" class="btn">Ir al Catálogo Artesanal</a>
+    <h1>Mis Pedidos Registrados (Datos Reales en BD)</h1>
+    <div style="margin-bottom: 1rem;">
+        <a href="{{ route('comprador.catalogo') }}" class="btn btn-secundario">Explorar Catálogo</a>
+        <a href="{{ route('comprador.pedidos.crear') }}" class="btn">Registrar Nuevo Pedido</a>
+    </div>
     <table>
         <thead>
             <tr>
-                <th>ID Pedido</th>
+                <th>ID</th>
                 <th>Producto Artesanal</th>
                 <th>Tienda</th>
                 <th>Cantidad</th>
-                <th>Total Pagado</th>
+                <th>Total</th>
                 <th>Dirección de Envío</th>
                 <th>Estado</th>
             </tr>
@@ -29,7 +32,7 @@
             </tr>
             @empty
             <tr>
-                <td colspan="7">Aún no has registrado pedidos en el sistema.</td>
+                <td colspan="7">Aún no has registrado pedidos. Explora el catálogo para comprar.</td>
             </tr>
             @endforelse
         </tbody>

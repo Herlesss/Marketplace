@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
-use App\Models\Tienda;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
@@ -52,14 +51,6 @@ class AuthController extends Controller
             'rol' => $request->rol,
             'password' => Hash::make($request->password),
         ]);
-
-        if ($user->rol === 'artesano') {
-            Tienda::guardarConfiguracion($user->id, [
-                'nombre_tienda' => 'Taller de ' . $user->name,
-                'region' => 'Huánuco',
-                'descripcion' => 'Tienda artesanal configurada inicialmente.',
-            ]);
-        }
 
         Auth::login($user);
 

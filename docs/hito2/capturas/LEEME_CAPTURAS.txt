@@ -1,0 +1,8 @@
+Guarda aquí tus capturas numeradas del proyecto en ejecución para el Hito 2:
+01-listado-productos.png (Catálogo real con filtros)
+02-formulario-registro-pedido.png (Formulario del comprador)
+03-validacion-error.png (Error de validación por campo vacío o exceso de stock)
+04-mensaje-exito-mis-pedidos.png (Mensaje de éxito y pedido listado en Mis Pedidos)
+05-datos-reales-antes-despues-bd.png (Stock antes/después y captura de tabla pedidos en phpMyAdmin/BD)
+06-comparacion-hito1-vs-hito2.png (Comparación visual antes y después de 2 pantallas)
+07-historial-commits-github.png (Historial de commits y PR en GitHub desde el Hito 1)

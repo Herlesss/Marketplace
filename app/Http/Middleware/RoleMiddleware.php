@@ -15,7 +15,7 @@ class RoleMiddleware
         }
 
         if (auth()->user()->rol !== $rol) {
-            abort(403, 'Acceso denegado: Tu rol de usuario no tiene permisos para ver este módulo.');
+            abort(403, 'Acceso denegado: Este módulo solo está disponible para el rol ' . $rol . '.');
         }
 
         return $next($request);

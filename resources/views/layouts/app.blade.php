@@ -33,6 +33,7 @@
         .alert-success { border-left: 4px solid var(--color-secundario); padding: 0.75rem; margin-bottom: 1rem; color: var(--color-secundario); font-weight: 600; }
         footer { background-color: var(--color-secundario); color: var(--color-fondo); text-align: center; padding: 1rem; margin-top: auto; }
         .inline-form { display: inline; }
+        .btn-logout { margin-left: 1rem; }
     </style>
 </head>
 <body>
@@ -56,11 +57,12 @@
                 @else
                     <a href="{{ route('comprador.dashboard') }}">Mis Pedidos</a>
                     <a href="{{ route('comprador.catalogo') }}">Catálogo Artesanal</a>
+                    <a href="{{ route('comprador.pedidos.crear') }}">Registrar Pedido</a>
                 @endif
 
                 <form action="{{ route('logout') }}" method="POST" class="inline-form">
                     @csrf
-                    <button type="submit" class="btn" style="margin-left: 1rem;">Cerrar Sesión ({{ auth()->user()->rol }})</button>
+                    <button type="submit" class="btn btn-logout">Cerrar Sesión ({{ auth()->user()->rol }})</button>
                 </form>
             @endauth
         </nav>

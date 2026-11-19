@@ -1,71 +1,50 @@
 @extends('layouts.app')
 
 @section('content')
-<h1>Panel del Artesano</h1>
+<h1>Dashboard del Artesano: {{ $metricas['tienda'] }} ({{ $metricas['region'] }})</h1>
 
 <div class="card">
-    <h2>Configuración de Mi Tienda Artesanal</h2>
-    <form action="{{ route('artesano.tienda.guardar') }}" method="POST">
-        @csrf
-        <div class="form-group">
-            <label for="nombre_tienda">Nombre de la Tienda</label>
-            <input type="text" name="nombre_tienda" id="nombre_tienda" value="{{ old('nombre_tienda', $tienda->nombre_tienda ?? '') }}">
-            @error('nombre_tienda') <div class="alert-error">{{ $message }}</div> @enderror
-        </div>
-        <div class="form-group">
-            <label for="region">Región</label>
-            <input type="text" name="region" id="region" value="{{ old('region', $tienda->region ?? '') }}">
-            @error('region') <div class="alert-error">{{ $message }}</div> @enderror
-        </div>
-        <div class="form-group">
-            <label for="descripcion">Descripción del Taller</label>
-            <textarea name="descripcion" id="descripcion" rows="2">{{ old('descripcion', $tienda->descripcion ?? '') }}</textarea>
-            @error('descripcion') <div class="alert-error">{{ $message }}</div> @enderror
-        </div>
-        <button type="submit" class="btn">Guardar Datos de Tienda</button>
-    </form>
-</div>
-
-<div class="card">
-    <h2>Gestión de Pedidos Recibidos</h2>
+    <h2>Resumen de Métricas y Ventas</h2>
     <table>
         <thead>
             <tr>
-                <th>ID</th>
-                <th>Comprador</th>
-                <th>Producto</th>
-                <th>Cant.</th>
-                <th>Total</th>
-                <th>Dirección</th>
-                <th>Estado / Acción</th>
+                <th>Ventas del Mes</th>
+                <th>Pedidos Pendientes</th>
+                <th>Producto Más Vendido</th>
             </tr>
         </thead>
         <tbody>
-            @forelse($pedidos as $pedido)
             <tr>
-                <td>#{{ $pedido->id }}</td>
-                <td>{{ $pedido->comprador->name }}</td>
-                <td>{{ $pedido->producto->nombre }}</td>
-                <td>{{ $pedido->cantidad }}</td>
-                <td>S/ {{ number_format($pedido->total, 2) }}</td>
-                <td>{{ $pedido->direccion_envio }}</td>
-                <td>
-                    <form action="{{ route('artesano.pedidos.estado', $pedido->id) }}" method="POST">
-                        @csrf
-                        <select name="estado" style="width: auto; padding: 0.3rem;">
-                            @foreach(['Pendiente', 'En preparación', 'Enviado', 'Entregado'] as $est)
-                                <option value="{{ $est }}" {{ $pedido->estado === $est ? 'selected' : '' }}>{{ $est }}</option>
-                            @endforeach
-                        </select>
-                        <button type="submit" class="btn" style="padding: 0.35rem 0.6rem;">Actualizar</button>
-                    </form>
-                </td>
+                <td>{{ $metricas['ventas_mes'] }}</td>
+                <td>{{ $metricas['pedidos_pendientes'] }}</td>
+                <td>{{ $metricas['producto_estrella'] }}</td>
             </tr>
-            @empty
+        </tbody>
+    </table>
+</div>
+
+<div class="card">
+    <h2>Pedidos Recibidos Recientes</h2>
+    <table>
+        <thead>
             <tr>
-                <td colspan="7">Aún no hay pedidos registrados para tu tienda.</td>
+                <th>Código</th>
+                <th>Comprador</th>
+                <th>Producto</th>
+                <th>Total</th>
+                <th>Estado</th>
             </tr>
-            @endforelse
+        </thead>
+        <tbody>
+            @foreach($pedidosRecientes as $pedido)
+            <tr>
+                <td>{{ $pedido['codigo'] }}</td>
+                <td>{{ $pedido['comprador'] }}</td>
+                <td>{{ $pedido['producto'] }}</td>
+                <td>{{ $pedido['total'] }}</td>
+                <td>{{ $pedido['estado'] }}</td>
+            </tr>
+            @endforeach
         </tbody>
     </table>
 </div>
