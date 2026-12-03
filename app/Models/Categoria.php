@@ -9,9 +9,14 @@ class Categoria extends Model
 {
     protected $fillable = ['nombre', 'descripcion'];
 
+    public function productos()
+    {
+        return $this->hasMany(Producto::class);
+    }
+
     /**
-     * 
-     * @return Collection Lista de categorías
+     * Obtiene todas las categorías ordenadas alfabéticamente.
+     * @return Collection Lista de categorías registradas
      */
     public static function obtenerTodas(): Collection
     {

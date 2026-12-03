@@ -3,8 +3,8 @@
 @section('content')
 <div class="card">
     <h1>Catálogo de Productos Artesanales</h1>
-    <form action="{{ route('comprador.catalogo') }}" method="GET" style="display: flex; gap: 1rem; align-items: flex-end;">
-        <div style="flex: 1;">
+    <form action="{{ route('comprador.catalogo') }}" method="GET" style="display: flex; gap: 1rem; align-items: flex-end; flex-wrap: wrap;">
+        <div style="flex: 1; min-width: 200px;">
             <label for="categoria_id">Filtrar por Categoría</label>
             <select name="categoria_id" id="categoria_id">
                 <option value="">Todas las categorías</option>
@@ -13,7 +13,7 @@
                 @endforeach
             </select>
         </div>
-        <div style="flex: 1;">
+        <div style="flex: 1; min-width: 200px;">
             <label for="region">Filtrar por Región</label>
             <select name="region" id="region">
                 <option value="">Todas las regiones</option>
@@ -22,7 +22,7 @@
                 @endforeach
             </select>
         </div>
-        <button type="submit" class="btn btn-secundario">Filtrar Catálogo</button>
+        <button type="submit" class="btn btn-secundario">Filtrar</button>
     </form>
 
     <table>
@@ -34,6 +34,7 @@
                 <th>Categoría</th>
                 <th>Precio</th>
                 <th>Stock</th>
+                <th>Valoración</th>
             </tr>
         </thead>
         <tbody>
@@ -44,11 +45,18 @@
                 <td>{{ $item->region }}</td>
                 <td>{{ $item->categoria->nombre }}</td>
                 <td>S/ {{ number_format($item->precio, 2) }}</td>
-                <td>{{ $item->stock }}</td>
+                <td>{{ $item->stock }} u.</td>
+                <td>
+                    @if($item->valoraciones_count > 0)
+                        {{ number_format($item->valoraciones_avg_calificacion, 1) }}/5 ({{ $item->valoraciones_count }})
+                    @else
+                        Nuevo
+                    @endif
+                </td>
             </tr>
             @empty
             <tr>
-                <td colspan="6">No se encontraron productos artesanales con esos filtros.</td>
+                <td colspan="7">No se encontraron productos artesanales con esos filtros.</td>
             </tr>
             @endforelse
         </tbody>
@@ -56,11 +64,11 @@
 </div>
 
 <div class="card">
-    <h2>Realizar Pedido Directo</h2>
+    <h2>Realizar Pedido y Pago en Línea (Simulado)</h2>
     <form action="{{ route('comprador.pedidos.registrar') }}" method="POST">
         @csrf
         <div class="form-group">
-            <label for="producto_id">Seleccione Producto Artesanal</label>
+            <label for="producto_id">Producto Artesanal</label>
             <select name="producto_id" id="producto_id">
                 <option value="">-- Seleccione producto --</option>
                 @foreach($catalogo as $item)
@@ -77,11 +85,21 @@
             @error('cantidad') <div class="alert-error">{{ $message }}</div> @enderror
         </div>
         <div class="form-group">
+            <label for="metodo_pago">Método de Pago</label>
+            <select name="metodo_pago" id="metodo_pago">
+                <option value="">-- Seleccione método de pago --</option>
+                @foreach($metodosPago as $met)
+                    <option value="{{ $met }}" {{ old('metodo_pago') == $met ? 'selected' : '' }}>{{ $met }}</option>
+                @endforeach
+            </select>
+            @error('metodo_pago') <div class="alert-error">{{ $message }}</div> @enderror
+        </div>
+        <div class="form-group">
             <label for="direccion_envio">Dirección de Envío Completa</label>
-            <input type="text" name="direccion_envio" id="direccion_envio" value="{{ old('direccion_envio') }}">
+            <input type="text" name="direccion_envio" id="direccion_envio" placeholder="Ej. Jr. Dos de Mayo 840, Huánuco" value="{{ old('direccion_envio') }}">
             @error('direccion_envio') <div class="alert-error">{{ $message }}</div> @enderror
         </div>
-        <button type="submit" class="btn">Confirmar Pedido</button>
+        <button type="submit" class="btn">Pagar y Confirmar Pedido</button>
     </form>
 </div>
 @endsection

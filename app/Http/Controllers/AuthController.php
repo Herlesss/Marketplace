@@ -10,11 +10,18 @@ use Illuminate\Support\Facades\Hash;
 
 class AuthController extends Controller
 {
+    /**
+     * Muestra el formulario de inicio de sesión.
+     */
     public function showLogin()
     {
         return view('auth.login');
     }
 
+    /**
+     * Autentica al usuario y regenera la sesión para prevenir fijación de sesión.
+     * @param Request $request Credenciales email y password
+     */
     public function login(Request $request)
     {
         $credentials = $request->validate([
@@ -32,11 +39,18 @@ class AuthController extends Controller
         ])->onlyInput('email');
     }
 
+    /**
+     * Muestra el formulario de registro de nuevo usuario.
+     */
     public function showRegister()
     {
         return view('auth.register');
     }
 
+    /**
+     * Registra un nuevo usuario cifrando su contraseña y crea tienda base si es artesano.
+     * @param Request $request Datos del formulario de registro
+     */
     public function register(Request $request)
     {
         $request->validate([
@@ -57,7 +71,7 @@ class AuthController extends Controller
             Tienda::guardarConfiguracion($user->id, [
                 'nombre_tienda' => 'Taller de ' . $user->name,
                 'region' => 'Huánuco',
-                'descripcion' => 'Tienda artesanal configurada inicialmente.',
+                'descripcion' => 'Tienda artesanal recién registrada en Sumaq Maki.',
             ]);
         }
 
@@ -66,6 +80,9 @@ class AuthController extends Controller
         return $this->redirectByRole();
     }
 
+    /**
+     * Redirige al panel principal según el rol del usuario autenticado.
+     */
     public function dashboard()
     {
         return $this->redirectByRole();
@@ -78,6 +95,9 @@ class AuthController extends Controller
             : redirect()->route('comprador.dashboard');
     }
 
+    /**
+     * Cierra la sesión activa e invalida el token CSRF.
+     */
     public function logout(Request $request)
     {
         Auth::logout();

@@ -2,7 +2,7 @@
 
 @section('content')
 <div class="card">
-    <h1>Publicar Nuevo Producto en Base de Datos</h1>
+    <h1>Publicar Nuevo Producto Artesanal</h1>
     <form action="{{ route('artesano.productos.guardar') }}" method="POST">
         @csrf
         <div class="form-group">
@@ -13,7 +13,7 @@
         <div class="form-group">
             <label for="categoria_id">Categoría</label>
             <select name="categoria_id" id="categoria_id">
-                <option value="">-- Seleccione una categoría --</option>
+                <option value="">-- Seleccione categoría --</option>
                 @foreach($categorias as $cat)
                     <option value="{{ $cat->id }}" {{ old('categoria_id') == $cat->id ? 'selected' : '' }}>{{ $cat->nombre }}</option>
                 @endforeach
@@ -36,16 +36,17 @@
             @error('precio') <div class="alert-error">{{ $message }}</div> @enderror
         </div>
         <div class="form-group">
-            <label for="stock">Stock Disponible</label>
+            <label for="stock">Stock Inicial</label>
             <input type="number" name="stock" id="stock" value="{{ old('stock') }}">
             @error('stock') <div class="alert-error">{{ $message }}</div> @enderror
         </div>
         <div class="form-group">
-            <label for="descripcion">Descripción e historia de la pieza</label>
+            <label for="descripcion">Descripción detallada de la pieza</label>
             <textarea name="descripcion" id="descripcion" rows="3">{{ old('descripcion') }}</textarea>
             @error('descripcion') <div class="alert-error">{{ $message }}</div> @enderror
         </div>
         <button type="submit" class="btn">Guardar Producto</button>
+        <a href="{{ route('artesano.productos') }}" class="btn btn-secundario">Cancelar</a>
     </form>
 </div>
 @endsection
